@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRODUCTIVITY ENGINE (PE) — Real-Time Productivity. Zero Distraction.</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pe: {
+                            bg: '#0e0f12',
+                            surface: '#15171c',
+                            card: '#1c1f26',
+                            border: '#2a2e38',
+                            silver: '#d1d5db',
+                            muted: '#9ca3af',
+                            neon: '#e5e7eb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Neon Grey glow & subtle atmospheric desk hero effects */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .neon-glow {
+            box-shadow: 0 0 24px rgba(209, 213, 219, 0.14), inset 0 0 0 1px rgba(209, 213, 219, 0.35);
+        }
+
+        .dark .neon-glow-active {
+            box-shadow: 0 0 32px rgba(229, 231, 235, 0.22), 0 0 8px rgba(209, 213, 219, 0.18), inset 0 0 0 1px rgba(229, 231, 235, 0.65);
+        }
+
+        .neon-glow-active {
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), inset 0 0 0 1.5px #111827;
+        }
+
+        .desk-grid {
+            background-image:
+                linear-gradient(to right, rgba(156, 163, 175, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(156, 163, 175, 0.06) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        .desk-lamp-glow {
+            background: radial-gradient(circle at 50% 18%, rgba(209, 213, 219, 0.16) 0%, rgba(156, 163, 175, 0.05) 36%, transparent 70%);
+        }
+
+        .light-lamp-glow {
+            background: radial-gradient(circle at 50% 18%, rgba(15, 23, 42, 0.07) 0%, transparent 65%);
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .status-dot {
+            animation: pulse-soft 2.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-[#0e0f12] dark:text-[#e5e7eb] antialiased overflow-x-hidden">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="sticky top-0 z-50 border-b border-gray-200/80 dark:border-[#2a2e38]/80 bg-white/80 dark:bg-[#0e0f12]/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-gray-900 dark:bg-[#1c1f26] border border-gray-700 dark:border-[#d1d5db]/40 flex items-center justify-center font-extrabold text-xs tracking-wider text-white dark:text-[#e5e7eb] group-hover:dark:shadow-[0_0_16px_rgba(209,213,219,0.28)] transition">
+                    PE
+                </div>
+                <span class="font-bold tracking-tight text-sm sm:text-base text-gray-900 dark:text-white">
+                    PRODUCTIVITY <span class="text-gray-500 dark:text-[#9ca3af] font-medium">ENGINE</span>
+                </span>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-600 dark:text-[#9ca3af]">
+                <a href="#features" class="hover:text-gray-900 dark:hover:text-white transition">Features</a>
+                <a href="#modes" class="hover:text-gray-900 dark:hover:text-white transition">Modes</a>
+                <a href="#integrations" class="hover:text-gray-900 dark:hover:text-white transition">Integrations</a>
+                <a href="#roadmap" class="hover:text-gray-900 dark:hover:text-white transition">Roadmap</a>
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <!-- Dark / Light Mode Toggle -->
+                <button id="themeToggle" type="button" aria-label="Toggle Dark/Light Mode"
+                    class="p-2.5 rounded-lg border border-gray-200 dark:border-[#2a2e38] bg-gray-100 dark:bg-[#15171c] text-gray-700 dark:text-[#d1d5db] hover:border-gray-400 dark:hover:border-[#9ca3af] transition cursor-pointer">
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+                </button>
+
+                <!-- Early Access CTA -->
+                <button type="button" onclick="openModal()"
+                    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gray-900 text-white dark:bg-[#e5e7eb] dark:text-[#0e0f12] hover:bg-gray-800 dark:hover:bg-white transition cursor-pointer">
+                    Get Early Access
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative overflow-hidden border-b border-gray-200 dark:border-[#2a2e38]">
+        <!-- Subtle Atmospheric Desk Grid & Lamp Glow -->
+        <div class="absolute inset-0 desk-grid pointer-events-none"></div>
+        <div class="absolute inset-0 light-lamp-glow dark:desk-lamp-glow pointer-events-none"></div>
+
+        <!-- Minimal Architectural Desk / Studying Silhouette Overlay (SVG) -->
+        <svg class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] max-w-none h-auto opacity-[0.06] dark:opacity-[0.09] pointer-events-none text-gray-900 dark:text-[#d1d5db]" viewBox="0 0 900 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Desk surface -->
+            <rect x="40" y="176" width="820" height="8" rx="4" fill="currentColor"/>
+            <rect x="90" y="184" width="12" height="36" fill="currentColor"/>
+            <rect x="798" y="184" width="12" height="36" fill="currentColor"/>
+            <!-- Monitor stand & ultra-wide screen -->
+            <rect x="330" y="76" width="240" height="84" rx="8" stroke="currentColor" stroke-width="4"/>
+            <rect x="434" y="160" width="32" height="16" fill="currentColor"/>
+            <rect x="400" y="172" width="100" height="4" rx="2" fill="currentColor"/>
+            <!-- Minimal Desk Lamp -->
+            <path d="M170 176V110L235 66" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M216 56L262 72L244 86L208 72L216 56Z" fill="currentColor"/>
+            <!-- Stacked books / notebook -->
+            <rect x="640" y="160" width="110" height="16" rx="3" stroke="currentColor" stroke-width="3"/>
+            <rect x="652" y="146" width="90" height="14" rx="3" stroke="currentColor" stroke-width="3"/>
+            <!-- Mug -->
+            <rect x="260" y="152" width="24" height="24" rx="3" stroke="currentColor" stroke-width="3"/>
+        </svg>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-20 sm:pb-28 text-center">
+            <!-- Interactive Current Mode Pill -->
+            <div class="inline-flex items-center gap-2 p-1 rounded-full bg-gray-200/80 dark:bg-[#15171c] border border-gray-300 dark:border-[#2a2e38] mb-8">
+                <span class="status-dot w-2 h-2 rounded-full bg-gray-700 dark:bg-[#e5e7eb] ml-2.5"></span>
+                <span class="text-xs font-medium text-gray-500 dark:text-[#9ca3af] pr-1 hidden sm:inline">Live Mode:</span>
+                <button type="button" onclick="selectMode('basic')" data-pill="basic"
+                    class="mode-pill px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer">
+                    Basic
+                </button>
+                <button type="button" onclick="selectMode('intellectual')" data-pill="intellectual"
+                    class="mode-pill px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer">
+                    Intellectual
+                </button>
+                <button type="button" onclick="selectMode('god')" data-pill="god"
+                    class="mode-pill px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer">
+                    GOD MODE
+                </button>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-gray-900 dark:text-white max-w-3xl mx-auto">
+                Real-Time Productivity.<br>
+                <span class="text-gray-500 dark:text-[#9ca3af]">Zero Distraction.</span>
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="mt-6 text-base sm:text-lg text-gray-600 dark:text-[#9ca3af] max-w-2xl mx-auto leading-relaxed">
+                Unified email and calendar integration paired with an intelligent schedule alerter.
+                Engineered for focused studying, late-night desk work, and uninterrupted execution.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                <button type="button" onclick="openModal()"
+                    class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-semibold bg-gray-900 text-white dark:bg-[#e5e7eb] dark:text-[#0e0f12] hover:bg-gray-800 dark:hover:bg-white dark:shadow-[0_0_24px_rgba(229,231,235,0.2)] transition cursor-pointer">
+                    Launch Engine
+                </button>
+                <a href="#modes"
+                    class="w-full sm:w-auto px-7 py-3.5 rounded-xl text-sm font-semibold border border-gray-300 dark:border-[#2a2e38] bg-white/70 dark:bg-[#15171c]/80 text-gray-900 dark:text-[#d1d5db] hover:border-gray-500 dark:hover:border-[#9ca3af] transition">
+                    View Specs
+                </a>
+            </div>
+
+            <!-- Dynamic Mini Live Readout -->
+            <div class="mt-10 inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white/80 dark:bg-[#15171c]/90 border border-gray-200 dark:border-[#2a2e38] text-xs text-gray-600 dark:text-[#9ca3af]">
+                <span class="font-semibold text-gray-900 dark:text-[#e5e7eb]" id="heroStatusTitle">Intellectual Mode Active</span>
+                <span class="text-gray-300 dark:text-[#2a2e38]">|</span>
+                <span id="heroStatusDesc">Deep-work focus blocks &amp; smart email triage engaged</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== THREE OPERATIONAL MODES ==================== -->
+    <section id="modes" class="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+            <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-[#9ca3af]">Operational Architecture</p>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+                Three Intensity Modes.
+            </h2>
+            <p class="mt-3 text-gray-600 dark:text-[#9ca3af] text-sm sm:text-base">
+                Switch effortlessly based on your study load, inbox volume, or deadline pressure. Select a mode below to inspect its real-time configuration.
+            </p>
+        </div>
+
+        <!-- Mode Cards Grid -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Basic Mode -->
+            <div onclick="selectMode('basic')" id="card-basic" role="button" tabindex="0"
+                class="mode-card rounded-2xl p-6 bg-white dark:bg-[#1c1f26] border border-gray-200 dark:border-[#2a2e38] transition-all duration-200 cursor-pointer flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-[#9ca3af]">Level 01</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-[#15171c] text-gray-600 dark:text-[#9ca3af] border border-gray-200 dark:border-[#2a2e38]">Minimal</span>
+                    </div>
+                    <h3 class="mt-4 text-xl font-bold text-gray-900 dark:text-white">Basic Mode</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                        Built for steady daily planning and calm study sessions without heavy automation overhead.
+                    </p>
+                    <ul class="mt-5 space-y-2.5 text-sm text-gray-700 dark:text-[#d1d5db]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-[#9ca3af] shrink-0"></span>
+                            Clean, minimal task lists
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-[#9ca3af] shrink-0"></span>
+                            Simple daily schedule alerter
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-[#9ca3af] shrink-0"></span>
+                            Minimal, quiet notifications
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-[#9ca3af] shrink-0"></span>
+                            Distraction-free desk timer
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Intellectual Mode -->
+            <div onclick="selectMode('intellectual')" id="card-intellectual" role="button" tabindex="0"
+                class="mode-card rounded-2xl p-6 bg-white dark:bg-[#1c1f26] border border-gray-200 dark:border-[#2a2e38] transition-all duration-200 cursor-pointer flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-[#9ca3af]">Level 02</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-[#15171c] text-gray-700 dark:text-[#d1d5db] border border-gray-300 dark:border-[#3b404e]">Recommended</span>
+                    </div>
+                    <h3 class="mt-4 text-xl font-bold text-gray-900 dark:text-white">Intellectual Mode</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                        Balances deep cognitive focus with intelligent inbox filtering and structured time analytics.
+                    </p>
+                    <ul class="mt-5 space-y-2.5 text-sm text-gray-700 dark:text-[#d1d5db]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-600 dark:bg-[#d1d5db] shrink-0"></span>
+                            Deep-work focus blocks
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-600 dark:bg-[#d1d5db] shrink-0"></span>
+                            Smart email triage &amp; priority summaries
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-600 dark:bg-[#d1d5db] shrink-0"></span>
+                            Automated study &amp; work session analytics
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-600 dark:bg-[#d1d5db] shrink-0"></span>
+                            Adaptive calendar buffer alerts
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- GOD MODE -->
+            <div onclick="selectMode('god')" id="card-god" role="button" tabindex="0"
+                class="mode-card rounded-2xl p-6 bg-white dark:bg-[#1c1f26] border border-gray-200 dark:border-[#2a2e38] transition-all duration-200 cursor-pointer flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-[#9ca3af]">Level 03</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gray-900 text-white dark:bg-[#e5e7eb] dark:text-[#0e0f12]">Max Output</span>
+                    </div>
+                    <h3 class="mt-4 text-xl font-bold text-gray-900 dark:text-white tracking-tight">GOD MODE</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                        Full real-time orchestration for critical deadlines, exams, and high-stakes execution sprints.
+                    </p>
+                    <ul class="mt-5 space-y-2.5 text-sm text-gray-700 dark:text-[#d1d5db]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-900 dark:bg-white shrink-0"></span>
+                            Aggressive notification shielding
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-900 dark:bg-white shrink-0"></span>
+                            Predictive schedule alerter
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-900 dark:bg-white shrink-0"></span>
+                            Cross-app email &amp; calendar auto-scheduling
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-gray-900 dark:bg-white shrink-0"></span>
+                            High-intensity execution dashboard
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Status Preview Panel -->
+        <div class="mt-8 rounded-2xl border border-gray-200 dark:border-[#2a2e38] bg-white dark:bg-[#15171c] p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-1.5 max-w-2xl">
+                <div class="flex items-center gap-2.5">
+                    <span class="status-dot w-2.5 h-2.5 rounded-full bg-gray-900 dark:bg-[#e5e7eb]"></span>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-[#9ca3af]">Live Engine Preview</span>
+                </div>
+                <h4 id="panelTitle" class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white">Intellectual Mode</h4>
+                <p id="panelSummary" class="text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                    Incoming emails are triaged every 15 minutes into priority digests. Non-urgent notifications stay paused until your current 90-minute focus block concludes.
+                </p>
+            </div>
+            <div class="grid grid-cols-3 gap-4 sm:gap-6 shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-[#2a2e38] pt-4 lg:pt-0 lg:pl-6 text-center sm:text-left">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-[#9ca3af]">Shielding</p>
+                    <p id="metricShield" class="mt-1 text-sm sm:text-base font-bold text-gray-900 dark:text-white">Selective</p>
+                </div>
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-[#9ca3af]">Email Sync</p>
+                    <p id="metricEmail" class="mt-1 text-sm sm:text-base font-bold text-gray-900 dark:text-white">Smart Triage</p>
+                </div>
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-gray-500 dark:text-[#9ca3af]">Alerter</p>
+                    <p id="metricAlert" class="mt-1 text-sm sm:text-base font-bold text-gray-900 dark:text-white">Adaptive</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CORE CAPABILITIES & INTEGRATIONS ==================== -->
+    <section id="integrations" class="py-20 sm:py-24 border-t border-gray-200 dark:border-[#2a2e38] bg-gray-100/60 dark:bg-[#15171c]/50">
+        <div id="features" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl">
+                <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-[#9ca3af]">Core Capabilities</p>
+                <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    Built for Real-Time Workflows.
+                </h2>
+            </div>
+
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Capability 1 -->
+                <div class="rounded-2xl p-6 bg-white dark:bg-[#1c1f26] border border-gray-200 dark:border-[#2a2e38] hover:border-gray-400 dark:hover:border-[#9ca3af]/60 transition">
+                    <div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#15171c] border border-gray-200 dark:border-[#2a2e38] flex items-center justify-center text-gray-800 dark:text-[#e5e7eb]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                            <path d="M3 7l9 6 9-6"></path>
+                        </svg>
+                    </div>
+                    <h3 class="mt-5 text-lg font-bold text-gray-900 dark:text-white">Real-Time Email Integration</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                        Connect Gmail, Outlook, and IMAP accounts for automated triage, priority digests, and zero-inbox clarity without tab switching.
+                    </p>
+                </div>
+
+                <!-- Capability 2 -->
+                <div class="rounded-2xl p-6 bg-white dark:bg-[#1c1f26] border border-gray-200 dark:border-[#2a2e38] hover:border-gray-400 dark:hover:border-[#9ca3af]/60 transition">
+                    <div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#15171c] border border-gray-200 dark:border-[#2a2e38] flex items-center justify-center text-gray-800 dark:text-[#e5e7eb]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 7v5l3 2"></path>
+                        </svg>
+                    </div>
+                    <h3 class="mt-5 text-lg font-bold text-gray-900 dark:text-white">Smart Schedule Alerter</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                        Adaptive reminders, live deadline countdowns, and automatic buffer alerts that keep you ahead of meetings and exam prep.
+                    </p>
+                </div>
+
+                <!-- Capability 3 -->
+                <div class="rounded-2xl p-6 bg-white dark:bg-[#1c1f26] border border-gray-200 dark:border-[#2a2e38] hover:border-gray-400 dark:hover:border-[#9ca3af]/60 transition">
+                    <div class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-[#15171c] border border-gray-200 dark:border-[#2a2e38] flex items-center justify-center text-gray-800 dark:text-[#e5e7eb]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path d="M4 19h16M6 15V9m6 6V5m6 10v-3"></path>
+                        </svg>
+                    </div>
+                    <h3 class="mt-5 text-lg font-bold text-gray-900 dark:text-white">Study &amp; Desk Mode Sync</h3>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af] leading-relaxed">
+                        Ambient focus cues, clean session logging, and desk-ready minimal timers tailored for sustained late-night studying and deep work.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ROADMAP ==================== -->
+    <section id="roadmap" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-200 dark:border-[#2a2e38]">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-[#9ca3af]">Release Track</p>
+                <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">Engine Roadmap</h2>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-[#9ca3af]">Iterative deployment built for speed and reliability.</p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="p-5 rounded-xl border border-gray-200 dark:border-[#2a2e38] bg-white dark:bg-[#15171c]">
+                <span class="text-xs font-semibold text-gray-500 dark:text-[#9ca3af]">Phase 01 — Current</span>
+                <h3 class="mt-2 font-bold text-gray-900 dark:text-white">Core Modes &amp; Alerter</h3>
+                <p class="mt-1.5 text-sm text-gray-600 dark:text-[#9ca3af]">Basic desk timer, daily schedule alerter, and dark/light Neon Grey interface.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-gray-200 dark:border-[#2a2e38] bg-white dark:bg-[#15171c]">
+                <span class="text-xs font-semibold text-gray-500 dark:text-[#9ca3af]">Phase 02 — Next</span>
+                <h3 class="mt-2 font-bold text-gray-900 dark:text-white">Email &amp; Calendar Sync</h3>
+                <p class="mt-1.5 text-sm text-gray-600 dark:text-[#9ca3af]">Gmail, Outlook, and IMAP auto-triage paired with smart priority summaries.</p>
+            </div>
+            <div class="p-5 rounded-xl border border-gray-200 dark:border-[#2a2e38] bg-white dark:bg-[#15171c]">
+                <span class="text-xs font-semibold text-gray-500 dark:text-[#9ca3af]">Phase 03 — Future</span>
+                <h3 class="mt-2 font-bold text-gray-900 dark:text-white">GOD MODE Orchestration</h3>
+                <p class="mt-1.5 text-sm text-gray-600 dark:text-[#9ca3af]">Predictive auto-scheduling and cross-app notification shielding.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-gray-200 dark:border-[#2a2e38] bg-white dark:bg-[#0e0f12] py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-md bg-gray-900 dark:bg-[#1c1f26] border border-gray-700 dark:border-[#2a2e38] flex items-center justify-center font-bold text-[10px] text-white dark:text-[#e5e7eb]">
+                    PE
+                </div>
+                <span class="text-sm text-gray-600 dark:text-[#9ca3af]">
+                    &copy; <span id="year"></span> Productivity Engine (PE). All rights reserved.
+                </span>
+            </div>
+
+            <div class="flex items-center gap-5 text-sm text-gray-500 dark:text-[#9ca3af]">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="hover:text-gray-900 dark:hover:text-white transition">GitHub</a>
+                <a href="#modes" class="hover:text-gray-900 dark:hover:text-white transition">Modes</a>
+                <a href="#integrations" class="hover:text-gray-900 dark:hover:text-white transition">Integrations</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== EARLY ACCESS MODAL ==================== -->
+    <div id="accessModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#15171c] border border-gray-200 dark:border-[#2a2e38] p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">Get Early Access</h3>
+                <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-gray-900 dark:hover:text-white p-1 cursor-pointer" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="mt-2 text-sm text-gray-600 dark:text-[#9ca3af]">
+                Enter your email to receive an invite when Productivity Engine (PE) opens its next beta cohort.
+            </p>
+            <form id="accessForm" class="mt-5 space-y-3.5">
+                <input type="email" id="emailInput" required placeholder="you@domain.com"
+                    class="w-full px-3.5 py-2.5 rounded-lg text-sm bg-gray-50 dark:bg-[#0e0f12] border border-gray-300 dark:border-[#2a2e38] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-gray-900 dark:focus:border-[#d1d5db]">
+                <button type="submit"
+                    class="w-full py-2.5 rounded-lg text-sm font-semibold bg-gray-900 text-white dark:bg-[#e5e7eb] dark:text-[#0e0f12] hover:bg-gray-800 dark:hover:bg-white transition cursor-pointer">
+                    Request Invite
+                </button>
+            </form>
+            <p id="formMessage" class="mt-3 text-xs font-medium text-emerald-600 dark:text-[#d1d5db] hidden">
+                You are on the early access list. We will reach out shortly.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== INTERACTIVE JAVASCRIPT ==================== -->
+    <script>
+        // Set current year in footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Dark / Light Mode Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlEl = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+        });
+
+        // Mode data dictionary
+        const modesData = {
+            basic: {
+                title: 'Basic Mode',
+                heroDesc: 'Clean task list & minimal schedule alerter',
+                summary: 'Quiet daily task tracking with a distraction-free desk timer and gentle reminders. Ideal for routine study blocks and light inbox days.',
+                shield: 'Low',
+                email: 'Manual Check',
+                alert: 'Scheduled'
+            },
+            intellectual: {
+                title: 'Intellectual Mode',
+                heroDesc: 'Deep-work focus blocks & smart email triage engaged',
+                summary: 'Incoming emails are triaged every 15 minutes into priority digests. Non-urgent notifications stay paused until your current 90-minute focus block concludes.',
+                shield: 'Selective',
+                email: 'Smart Triage',
+                alert: 'Adaptive'
+            },
+            god: {
+                title: 'GOD MODE',
+                heroDesc: 'Aggressive shielding & predictive auto-scheduling active',
+                summary: 'All non-critical interruptions are silenced across connected apps. Your calendar and inbox auto-schedule dynamically around peak execution deadlines.',
+                shield: 'Maximum',
+                email: 'Auto-Prioritize',
+                alert: 'Predictive'
+            }
+        };
+
+        // Switch Active Mode (updates Hero pill, cards, and preview panel)
+        function selectMode(modeKey) {
+            const data = modesData[modeKey];
+            if (!data) return;
+
+            // Update hero live status readout
+            document.getElementById('heroStatusTitle').textContent = `${data.title} Active`;
+            document.getElementById('heroStatusDesc').textContent = data.heroDesc;
+
+            // Update preview panel
+            document.getElementById('panelTitle').textContent = data.title;
+            document.getElementById('panelSummary').textContent = data.summary;
+            document.getElementById('metricShield').textContent = data.shield;
+            document.getElementById('metricEmail').textContent = data.email;
+            document.getElementById('metricAlert').textContent = data.alert;
+
+            // Update hero pill styling
+            document.querySelectorAll('.mode-pill').forEach(pill => {
+                const isActive = pill.getAttribute('data-pill') === modeKey;
+                pill.className = isActive
+                    ? 'mode-pill px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer bg-gray-900 text-white dark:bg-[#e5e7eb] dark:text-[#0e0f12] shadow-sm'
+                    : 'mode-pill px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer text-gray-600 dark:text-[#9ca3af] hover:text-gray-900 dark:hover:text-white';
+            });
+
+            // Update mode cards glow state
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('neon-glow-active');
+            });
+            const activeCard = document.getElementById(`card-${modeKey}`);
+            if (activeCard) {
+                activeCard.classList.add('neon-glow-active');
+            }
+        }
+
+        // Initialize with Intellectual Mode selected
+        selectMode('intellectual');
+
+        // Modal controls
+        const accessModal = document.getElementById('accessModal');
+        const accessForm = document.getElementById('accessForm');
+        const formMessage = document.getElementById('formMessage');
+
+        function openModal() {
+            accessModal.classList.remove('hidden');
+            accessModal.classList.add('flex');
+        }
+
+        function closeModal() {
+            accessModal.classList.add('hidden');
+            accessModal.classList.remove('flex');
+            formMessage.classList.add('hidden');
+        }
+
+        accessModal.addEventListener('click', (e) => {
+            if (e.target === accessModal) closeModal();
+        });
+
+        accessForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            formMessage.classList.remove('hidden');
+            accessForm.reset();
+        });
+    </script>
+</body>
+</html>
